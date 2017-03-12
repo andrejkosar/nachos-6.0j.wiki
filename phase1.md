@@ -1,4 +1,4 @@
-# 1. Phase: Threads
+# Phase 1: Threads
 Stock Nachos has an incomplete thread system. In this assignment, your job is to complete it, and then use it to solve several synchronization problems.
 
 The first step is to read and understand the partial thread system we have written for you. This thread system implements thread fork, thread completion, and semaphores for synchronization. It also provides locks and condition variables built on top of semaphores.
@@ -187,5 +187,3 @@ You will reach a point in your simulation where the adult and child threads beli
  - Tests implementation with 57 children and 43 adults. Expects successful ending and  that all counters have correct values.
  - Tests implementation with 0 children and 5 adults. Expects that solution will deadlock.
  - Tests implementation with 1 child and 5 adults. Expects that solution will deadlock.
-
-----------
