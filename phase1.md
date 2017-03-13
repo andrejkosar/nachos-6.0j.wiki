@@ -43,13 +43,13 @@ Implement join on thread operation. When called on instance of a thread (this th
 
 > Operation `join()` is a synchronization method that blocks the calling thread (that is, the thread that calls the method) until the thread whose `join()` method is called has completed. Use this method to ensure that a thread has been terminated. The caller will block indefinitely if the thread does not terminate.
 
-#### Correctness constraints:
+### Correctness constraints:
  - This thread must not be current thread.
  - If this thread is already finished returns immediately.
  - Before thread finishes, `join()` may be called only once on the thread.
  - The result of calling `join()` a second time on the same thread before it finishes is undefined, even if the second caller is a different thread than the first caller.
 
-#### Test cases:
+### Test cases:
  - Test calling join on thread.
  - Test calling join on thread before thread has been started.
  - Test calling join on current thread.
@@ -69,7 +69,7 @@ We have provided a sample implementation that uses semaphores. Your job is to pr
 
 > The consequence of using Mesa-style semantics is that some other thread can acquire the lock and change data structures, before the woken thread gets a chance to run. The advance to Mesa-style semantics is that it is a lot easier to implement.
 
-#### Correctness constraints:
+### Correctness constraints:
  - Every condition variable is associated with some lock.
  - Multiple condition variables may be associated with the same lock.
  - Provides three operations:
@@ -78,7 +78,7 @@ We have provided a sample implementation that uses semaphores. Your job is to pr
    - `wakeAll()` - wake up all threads sleeping in this condition variable.
  - All three condition variable operations can only be used while holding the associated lock.
 
-#### Test cases:
+### Test cases:
  - Tests if condition variable implementation works by using condition variable to synchronize incrementation and decrementation of single counter instance using multiple threads.
  - Tests if calling `wakeAll()` correctly wakes up all threads sleeping on condition variable.
 
@@ -91,12 +91,12 @@ This is useful for threads that operate in real-time, for example, for blinking 
 
 Do not fork any additional threads to implement `waitFor()`. You need only modify `waitFor()` and the timer interrupt handler `timerInterrupt()`. Call to `waitFor()` is not limited to one thread. Any number of threads may call it and be suspended at any one time.
 
-#### Correctness constraints:
+### Correctness constraints:
  - There must be no busy waiting in `waitFor()` method implementation.
  - Given `x` is number of ticks to wait, thread must suspend it's own execution until time has advanced to at least `now + x` ticks.
  - There can (and will) be multiple threads waiting for same timer interrupt to occur. Timer must correctly wake up all threads waiting for that interrupt.
 
-#### Test cases:
+### Test cases:
  - Tests if alarm is working by repeatedly putting thread to sleep and storing machine times before thread goes to sleep and after thread awakes. After that it checks whether thread slept for expected number of ticks.
  - Tests if alarm correctly wakes all threads at the same time planned to wake up at the same time (at the same timer interrupt)
 
@@ -107,11 +107,11 @@ Implement synchronous send and receive of one word messages (also known as Ada-s
 
 Your solution should work even if there are multiple speakers and listeners for the same communicator (note: this is equivalent to a zero-length bounded buffer; since the buffer has no room, the producer and consumer must interact directly, requiring that they wait for one another). Each communicator should only use exactly one lock. If you're using more than one lock, you're making things too complicated.
 
-#### Correctness constraints:
+### Correctness constraints:
  - `speak()` atomically waits until `listen()` is called on the same `Communicator` object, and then transfers the word over to `listen()`. Once the transfer is made, both can return.
  - `listen()` waits until `speak()` is called, at which point the transfer is made and both can return (`listen()` returns the word). 
 
-#### Test cases:
+### Test cases:
  - Does simple test with one speaker and one listener thread. Speaker sends one message to listener using communicator instance.
  - Tests sending multiple messages through communicator using multiple speakers and multiple listeners.
 
@@ -136,13 +136,13 @@ Note that while solving the priority donation problem, you will find a point whe
 
 It is important that you do not break the abstraction barriers while doing this part -- the Lock class does not need to be modified. Priority donation should be accomplished by creating a subclass of `ThreadQueue` that will accomplish priority donation when used with the existing `Lock` class, and still work correctly when used with the existing `Semaphore` and `Condition` classes.
 
-#### Correctness constraints:
+### Correctness constraints:
  - The next thread to be dequeued is always a thread with priority no less than any other waiting thread’s priority.
  - The thread that is dequeued is, among all the threads of the same (highest) priority, the thread that has been waiting longest.
  - To partially solve priority inversion problem implement priority donation. Donate priority from higher priority thread to thread with lower priority, if lower priority thread holds some resource (e. g. lock), that higher priority thread has interest in.
  - Minimize need for effective priority recalculations, as it is expensive to compute. Implement effective priority caching.
 
-#### Test cases:
+### Test cases:
  - _**Tests priority scheduling without priority donation:**_ Creates multiple threads with random priority, which is higher than main thread priority. Yields from main thread and after main thread gets scheduled again expects, that all other threads have finished their execution. Also checks that their schedule order was correct.
  - _**Tests priority scheduling without priority donation while altering priorities:**_ Creates two threads. First with higher initial priority and second with lower initial priority. After thread with higher initial priority gets scheduled, it decreases it's priority to be lower than second thread and yields. Expects that second thread (with lower initial priority) ends before first thread.
  - _**Tests priority scheduling with priority donation:**_ Tests if priority donation works in priority scheduler implementation. Creates two threads. First with higher priority and second with lower priority (but still higher than main thread). Main thread with lowest priority of all acquires the lock before yielding. After highest priority thread will be scheduled, it should go to sleep on lock because the lock is held by main thread. Next scheduled thread should be main thread even though it has lower priority, because of priority donation. At the end expects correct finishing order of threads.
@@ -169,7 +169,7 @@ Information which is not possible in the real world is also not allowed. For exa
 
 You will reach a point in your simulation where the adult and child threads believe that everyone is across on Molokai. At this point, you are allowed to do one-way communication from the threads to begin() in order to inform it that the simulation may be over. It may be possible, however, that your adult and child threads are incorrect. Your simulation must handle this case without requiring explicit or implicit communication from `Boat.begin()` to the threads.
 
-#### Correctness constraints:
+### Correctness constraints:
  - Boat always requires pilot to be rowed.
  - Boat can carry maximally two children or one adult.
  - Boat can not carry one adult and one child.
@@ -180,7 +180,7 @@ You will reach a point in your simulation where the adult and child threads beli
  - The threads must act as if they were individuals. No controller thread or "top-down" strategy is allowed.
  - Information which is not possible in the real world is also not allowed.
 
-#### Test cases:
+### Test cases:
  - Tests implementation with 2 children and 0 adults. Expects successful ending and  that all counters have correct values.
  - Tests implementation with 2 children and 1 adult. Expects successful ending and  that all counters have correct values.
  - Tests implementation with 3 children and 3 adults. Expects successful ending and  that all counters have correct values.
