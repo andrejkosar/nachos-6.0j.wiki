@@ -63,7 +63,7 @@ Do not implement any kind of file locking as this is the file system's responsib
 #### Correctness constraints for **`creat`**:
  - Opens specified file creating it if it does not exist.
  - Can only be used to create files on disk. Will never return a file descriptor referring to a stream.
- - Returns -1 if there was an error when reading filename from the virtual memory of this process (call to `readVirtualMemoryString()` returned _null_ ).
+ - Returns -1 if there was an error when reading filename from the virtual memory of this process (call to `readVirtualMemoryString()` returned _null_).
  - Returns -1 if there isn't free file descriptor.
  - Returns -1 if file specified is registered for deletion. File is registered for deletion if before call to **`creat`** system call, call to **`unlink`** have been performed.
  - Returns -1 if `FileSystem.open()` did not successfully open specified file (_null_ was returned).
@@ -81,16 +81,16 @@ Do not implement any kind of file locking as this is the file system's responsib
 #### Correctness constraints for **`read`**:
  - Reads up to specified count of bytes into buffer from the file referred to by file descriptor.
  - Returns -1 if provided file descriptor is out of range defined by number of concurrently open files per process, which is 16 including stdin and stdout.
- - Returns -1 if no open file is present on specified file descriptor.
  - Returns -1 if file present on specified file descriptor has undefined file position (caused by some error when calling **`read`** or **`write`** system calls on specified file).
+ - Returns -1 if no open file is present on specified file descriptor.
  - On any error new file position is undefined, meaning file on specified file descriptor cannot be used for further reading or writing anymore. It can be closed and reopened however, although loss of data is present.
  - Returns number of bytes read on success. It is not necessarily an error if this number is smaller than the number of bytes requested. If the file descriptor refers to a file on disk, this indicates that the end of the file has been reached. If the file descriptor refers to a stream, this indicates that the fewer bytes are actually available right now than were requested, but more bytes may become available in the future.
 
 #### Correctness constraints for **`write`**:
  - Writes up to specified count of bytes from buffer into the file referred to by file descriptor.
  - Returns -1 if provided file descriptor is out of range defined by number of concurrently open files per process, which is 16 including stdin and stdout.
- - Returns -1 if no open file is present on specified file descriptor.
  - Returns -1 if file present on specified file descriptor has undefined file position (caused by some error when calling **`read`** or **`write`** system calls on specified file).
+ - Returns -1 if no open file is present on specified file descriptor.
  - Returns -1 if number of bytes written is smaller than the number of bytes requested. For disk files, this indicates that the disk is full. For streams, this indicates the stream was terminated by the remote host before all the data was transferred.
  - On any error new file position is undefined, meaning file on specified file descriptor cannot be used for further reading or writing anymore. It can be closed and reopened however, although loss of data is present.
  - Returns number of bytes written on success (zero indicates nothing was written).
@@ -98,6 +98,7 @@ Do not implement any kind of file locking as this is the file system's responsib
 #### Correctness constraints for **`close`**:
  - Closes a file descriptor, so that it no longer refers to any file or stream and may be reused.
  - Returns -1 if provided file descriptor is out of range defined by number of concurrently open files per process, which is 16 including stdin and stdout.
+ - Returns -1 if no open file is present on specified file descriptor.
  - The resources associated with the file descriptor are released.
  - If the descriptor is the last reference to a disk file which has been removed using **`unlink`**, the file is deleted. If any error occured during file deletion returns -1;
  - Returns 0 on success.
@@ -108,6 +109,51 @@ Do not implement any kind of file locking as this is the file system's responsib
  - If no processes have the file open, the file is deleted immediately and the space it was using is made available for reuse.
  - If any processes still have the file open, the file will remain in existence until the last file descriptor referring to it is closed.However, **`creat`** and **`open`** will not be able to return new file descriptors for the file until it is deleted.
  - Returns 0 on success.
+
+### Test cases:
+Some of the test cases implemented for this task depend on another system calls, which means, that they can fail even if test targeted system call implementation is correct. This coupling is caused by mutual dependency of the system calls (e. g. you cannot test if **`close`** works correctly, if you do not actually open file using **`open`** and get file descriptor by calling it).
+
+#### Test cases for **`creat`**:
+ - Tests if calling **`creat`** on absent file actually creates specified file.
+ - Tests if calling **`creat`** on existing file opens file as expected.
+ - Tests if calling **`creat`** returns -1 when provided file name exceeds max string length (256), because `readVirtualMemoryString()` is expected to return _null_.
+ - Tests if **`creat`** returns -1 when no free file descriptor exists.
+ - Tests if **`creat`** returns -1 when called on file registered for deletion.
+ - Tests if **`creat`** returns -1 when `StubFileSystem` open files count (16) exceeds.
+
+#### Test cases for **`open`**:
+ - Tests if calling **`open`** on existing file opens file as expected.
+ - Tests if calling **`open`** returns -1 when provided file name exceeds max string length (256), because `readVirtualMemoryString()` is expected to return _null_.
+ - Tests if calling **`open`** on absent file returns -1.
+ - Tests if **`open`** returns -1 when no free file descriptor exists.
+ - Tests if **`open`** returns -1 when called on file register for deletion.
+ - Tests if **`open`** returns -1 when `StubFileSystem` open files count (16) exceeds.
+
+#### Test cases for **`read`**:
+ - Tests if calling **`read`** on existing file returns expected file contents with expected length.
+ - Tests if calling **`read`** on existing file with count of bytes larger than actual file contents returns expected file contents with expected actual length.
+ - Tests if calling **`read`** returns -1 when provided file descriptor is out of range defined by number of concurrently open files per process, which is 16 including stdin and stdout.
+ - Tests if calling **`read`** returns -1 when provided file descriptor has file position undefined.
+ - Tests if calling **`read`** returns -1 when provided file descriptor has no open file present.
+
+#### Test cases for **`write`**:
+ - Tests if calling **`write`** on existing file writes provided bytes into file as expected.
+ - Tests if calling **`write`** returns -1 when provided file descriptor is out of range defined by number of concurrently open files per process, which is 16 including stdin and stdout.
+ - Tests if calling **`write`** returns -1 when provided file descriptor has file position undefined.
+ - Tests if calling **`write`** returns -1 when provided file descriptor has no open file present.
+
+#### Test cases for **`close`**:
+ - Tests if calling **`close`** successfully closes opened file without modifying it.
+ - Tests if calling **`close`** deletes file, which has been previously marked for deletion and is not opened by other process than current process.
+ - Tests if calling **`close`** does not delete file, which has been previously marked for deletion, but still is opened by process other than current process.
+ - Tests if calling **`close`** returns -1 when provided file descriptor is out of range defined by number of concurrently open files per process, which is 16 including stdin and stdout.
+ - Tests if calling **`close`** returns -1 when provided file descriptor has no open file present.
+
+#### Test cases for **`unlink`**:
+ - Tests if calling **`unlink`** immediately deletes provided file, if the file is not opened by some process.
+ - Tests if calling **`unlink`** does not delete file immediately, if the file is opened by current process only.
+ - Tests if calling **`unlink`** does not delete file immediately, if the file is opened by other than current process.
+ - Tests if calling **`unlink`** returns -1 when provided file name exceeds max string length (256), because `readVirtualMemoryString()` is expected to return _null_.
 
 ----------
 
@@ -161,7 +207,7 @@ Besides implementing these system calls make sure, that **`halt`** system call c
 
 #### Correctness constraints for **`halt`**:
  - Halts the Nachos machine.
- - Only "root" process can is allowed to successfully execute this syscall. Otherwise ignore the call to this system call.
+ - Only "root" process is allowed to successfully execute this syscall. Otherwise ignore the call to this system call.
 
 #### Correctness constraints for **`exit`**:
  - Terminates the current process immediately.
@@ -174,7 +220,6 @@ Besides implementing these system calls make sure, that **`halt`** system call c
 #### Correctness constraints for **`exec`**:
  - Executes the program stored in the specified file, with the specified arguments, in a new child process.
  - The child process has a new unique process ID, and starts with stdin opened as file descriptor 0, and stdout opened as file descriptor 1.
- - Parameter `argc` specifies the number of arguments to pass to the child process. This number must be greater than 1. Otherwise call to **`exec`** should return -1.
  - Returns -1 if there was an error when reading executable filename from the virtual memory of this process (call to `readVirtualMemoryString()` returned _null_ ).
  - Returns -1 if executable filename does not end with _`.coff`_ extension.
  - Parameter `argv` is an array of pointers to null-terminated strings that represent the arguments to pass to the child process. If there is any error during reading this arguments, -1 should be returned.
