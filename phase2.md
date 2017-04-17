@@ -135,12 +135,14 @@ Some of the test cases implemented for this task depend on another system calls,
  - Tests if calling **`read`** returns -1 when provided file descriptor is out of range defined by number of concurrently open files per process, which is 16 including stdin and stdout.
  - Tests if calling **`read`** returns -1 when provided file descriptor has file position undefined.
  - Tests if calling **`read`** returns -1 when provided file descriptor has no open file present.
+ - Tests if calling **`read`** on standard input file descriptor does not return -1.
 
 #### Test cases for **`write`**:
  - Tests if calling **`write`** on existing file writes provided bytes into file as expected.
  - Tests if calling **`write`** returns -1 when provided file descriptor is out of range defined by number of concurrently open files per process, which is 16 including stdin and stdout.
  - Tests if calling **`write`** returns -1 when provided file descriptor has file position undefined.
  - Tests if calling **`write`** returns -1 when provided file descriptor has no open file present.
+ - Tests if calling **`write`** successfully writes specified bytes into standard output.
 
 #### Test cases for **`close`**:
  - Tests if calling **`close`** successfully closes opened file without modifying it.
@@ -148,6 +150,8 @@ Some of the test cases implemented for this task depend on another system calls,
  - Tests if calling **`close`** does not delete file, which has been previously marked for deletion, but still is opened by process other than current process.
  - Tests if calling **`close`** returns -1 when provided file descriptor is out of range defined by number of concurrently open files per process, which is 16 including stdin and stdout.
  - Tests if calling **`close`** returns -1 when provided file descriptor has no open file present.
+ - Tests if calling **`close`** on standard input file descriptor successfully closes standard input opened at file descriptor 0 for each process by default.
+ - Tests if calling **`close`** on standard output file descriptor successfully closes standard output opened at file descriptor 1 for each process by default.
 
 #### Test cases for **`unlink`**:
  - Tests if calling **`unlink`** immediately deletes provided file, if the file is not opened by some process.
@@ -234,6 +238,33 @@ Besides implementing these system calls make sure, that **`halt`** system call c
  - When the current process resumes, it disowns the child process, so that **`join`** cannot be used on that process again.
  - Returns 1 if the child exited normally.
  - Returns 0 if the child exited as a result of an unhandled exception.
+
+### Test cases:
+Similarly to tests in file system calls, some of the test cases implemented for this task depend on another system calls, which means, that they can fail even if test targeted system call implementation is correct. This coupling is again caused by mutual dependency of the system calls.
+
+#### Test cases for **`halt`**:
+ - Tests if calling **`halt`** actually stops nachos machine execution.
+ - Tests if calling **`halt`** actually stops nachos machine execution and prevents any created child process to start it's execution.
+ - Tests if calling **`halt`** does not stop nachos machine execution, if called by other than root process.
+
+#### Test cases for **`exit`**:
+ - Tests if calling **`exit`** terminates current process with specified exit status.
+ - Tests if last call to **`exit`** terminates nachos machine.
+ - Tests if calling **`exit`** deletes file marked for deletion, if the file is not opened by other process.
+ - Tests if calling **`exit`** does not delete file marked for deletion, if the file still remains opened by some other process.
+
+#### Test cases for **`exec`**:
+ - Tests if calling **`exec`** successfully executes specified user program.
+ - Tests if calling **`exec`** returns -1 when provided executable filename exceeds max string length (256), because `readVirtualMemoryString()` is expected to return _null_.
+ - Tests if calling **`exec`** returns -1 when provided executable filename does not end with _.coff_ extension.
+ - Tests if calling **`exec`** returns -1 when one of the arguments exceeds max string length (256).
+ - Tests if calling **`exec`** returns -1 when provided executable file does not exist.
+
+#### Test cases for **`join`**:
+ - Tests if calling **`join`** suspends current process until child process finishes it's execution.
+ - Tests if calling **`join`** returns -1 when provided process pid does not exist.
+ - Tests if calling **`join`** returns -1 when provided child process pid does not belong to process, which is child process of the current process.
+ - Tests if second call to **`join`** returns -1 when called on the same child for the second time.
 
 ----------
 
