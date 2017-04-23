@@ -269,7 +269,7 @@ Similarly to tests in file system calls, some of the test cases implemented for 
 ----------
 
 ## Task 4: Implement a lottery scheduler
-Implement `LotteryScheduler` class. Note that this class extends `PriorityScheduler`, so you should be able to reuse most of the functionality of that class. The lottery scheduler should not be a large amount of additional code. The only major difference is the mechanism used to pick a thread from a queue. A lottery is held, instead of just picking the thread with the most priority. Your lottery scheduler should implement priority donation. 
+Implement `LotteryScheduler` class. Note that this class extends `PriorityScheduler`, so you should be able to reuse most of the functionality of that class. The lottery scheduler should not be a large amount of additional code. The only major difference is the mechanism used to pick a thread from a queue. A lottery is held, instead of just picking the thread with the highest priority. Your lottery scheduler should implement priority donation. 
 
 > **A lottery scheduler** associates a number of tickets with each thread. When a thread needs to be dequeued, a random lottery is held, among all the tickets of all the threads waiting to be dequeued. The thread that holds the winning ticket is chosen.
 
@@ -287,3 +287,10 @@ The total number of (real) tickets in the system is guaranteed not to exceed `In
  - The next thread to be dequeued is the thread that holds the winning ticket.
  - Similarly to priority scheduler you need to implement tickets donation. Donate tickets from all waiting threads to queue owner.
  - Minimize need for number of tickets held recalculations, as it is expensive to compute. Implement caching similar to priority scheduler.
+
+### Test cases:
+ - Tests if lottery scheduling implementation does not deadlock, when thread tickets amounts are equal.
+ - Tests if lottery scheduling implementation does not deadlock, when thread tickets amounts are not equal.
+ - Tests if lottery scheduler implementation works, when no tickets donation is needed using statistical algorithm.
+ - Tests if lottery scheduler implementation works, when tickets donation is present using statistical algorithm.
+ - Tests if lottery scheduler implementation works, when transitive tickets donation is present using statistical algorithm.
