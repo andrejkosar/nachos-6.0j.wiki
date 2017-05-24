@@ -1,1 +1,0 @@
-# Nachos project structure walkthrough
