@@ -7,6 +7,8 @@ The nachos boot process is similar to that of a real machine. It happens inside 
 
 Afterwards first thread control block is created. This thread control block uses current Java thread as it's thread in contrast with all other created from this point on, each of which creates it's own Java thread. Execution block of the first thread control block creates nachos kernel instance - just a subclass of `Kernel`. For instance, the thread project uses `ThreadedKernel` (and later projects inherit from `ThreadedKernel`). - based on configuration and initializes nachos runtime recorder. Now the boot process is finished.
 
+---
+
 ## Hardware devices
 The Nachos machine simulation includes several hardware devices. Some would be found in most modern computers (e.g. the network interface). Most classes in the machine directory are part of the hardware simulation, while all classes outside that directory are part of the Nachos operating system.
 
