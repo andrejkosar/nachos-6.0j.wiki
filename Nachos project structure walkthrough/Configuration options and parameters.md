@@ -47,7 +47,7 @@ When Nachos starts, it reads in _nachos.conf_ (by default) from the project reso
 
  - **_NachosRuntimeRecorder.recordSyscalls_** -- The flag to indicate, if syscalls should be recorded. If this is set to _true_, each syscall data (type, parameters, return value etc.) will be stored in `NachosRuntimeRecorder`. These records are used when evaluating correctness of the tests in the phase 2. Normally it is set to _false_. When set to _true_, it can cause some undesirable excessive memory usage, e.g. when running shell emulator _sh.elf_, which calls **`read`**  syscall in infinite loop.
 
- - **_NetworkLink.reliability_** -- The number between 0.0 and 1.0, representing reliability of the network used when randomly dropping packets in `NetworkLink.sendInterrupt()`.
+ - **_NetworkLink.reliability_** -- The number between 0.0 and 1.0, representing reliability of the network used when randomly dropping packets in `NetworkLink.sendInterrupt()`. Relevant only in phase 4.
 
  - **_ThreadedKernel.scheduler_** -- The canonical class name of the scheduler to use. It must be a sub-class of the abstract base class `Scheduler`. Scheduler is responsible for scheduling threads for all limited resources, be it the CPU, a synchronization construct like a lock or a semaphore.
 
