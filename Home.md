@@ -4,7 +4,7 @@ This is the Nachos wiki home page. There is plenty of information in Nachos wiki
 ## Wiki contents
  - [Welcome to Nachos wikis]()
  - [1 Nachos project setup walkthrough](#wiki-contents)
-	 - [1.1 Installation]()
+	 - [1.1 Installation](../1%20Nachos%20project%20setup%20walkthrough/1.1-Installation)
 	 - [1.2 Nachos and IntelliJ]()
  - [2 Nachos project structure walkthrough](#wiki-contents)
 	 - [2.1 History and the Java port]()
