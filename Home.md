@@ -5,7 +5,7 @@ This is the Nachos wiki home page. There is plenty of information in Nachos wiki
  - [Welcome to Nachos wikis]()
  - [1 Nachos project setup walkthrough](#wiki-contents)
 	 - [1.1 Building MIPS cross-compiler](../1%20Nachos%20project%20setup%20walkthrough/1.1-Building-MIPS-cross-compiler)
-	 - [1.2 Nachos and IntelliJ](../1%20Nachos%20project%20setup%20walkthrough/1.2-Nachos-and-IntelliJ)
+	 - [1.2 Using Nachos in IntelliJ IDEA](../1%20Nachos%20project%20setup%20walkthrough/1.2-Using-Nachos-in-IntelliJ-IDEA)
  - [2 Nachos project structure walkthrough](#wiki-contents)
 	 - [2.1 History and the Java port](../2%20Nachos%20project%20structure%20walkthrough/2.1-History-and-the-Java-port)
 	 - [2.2 Boot process and HW devices](../2%20Nachos%20project%20structure%20walkthrough/2.2-Boot-process-and-HW-devices)
